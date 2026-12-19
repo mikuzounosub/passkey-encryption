@@ -1,131 +1,157 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>SECURE VAULT — Classified File Management System</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>SECURE VAULT — File Encryption</title>
 <style>
-:root{color-scheme:dark;--bg:#030712;--p:#0b1424;--line:#1c3048;--g:#00e58b;--b:#39c6ff;--t:#e8f2ff;--m:#8ba0b8;--r:#ff657a;--y:#f6c76b;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -15%,#10253b,transparent 42%),var(--bg);color:var(--t);min-height:100vh}
-main{width:min(1100px,calc(100% - 30px));margin:30px auto 55px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
-h1{font-size:clamp(22px,4vw,29px);letter-spacing:.13em;margin:0}.sub,.mono{font:11px ui-monospace,monospace;letter-spacing:.12em;color:var(--m)}.sub{margin-top:5px}.status{font:11px ui-monospace,monospace;color:var(--g);border:1px solid #176044;background:#06251d;padding:9px 12px;border-radius:30px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:linear-gradient(160deg,#0e1b2ef5,#08111ff5);border:1px solid var(--line);border-radius:14px;padding:19px;min-width:0}.wide{grid-column:1/-1}
-h2{font:12px ui-monospace,monospace;letter-spacing:.13em;color:var(--b);margin:0 0 15px}h2 b{color:var(--g)}
-.notice{font-size:12px;line-height:1.65;border:1px solid #66502b;background:#241d10;color:#f4d99c;padding:12px;border-radius:9px;margin:12px 0}.notice.red{border-color:#713747;background:#28121a;color:#ffb7c2}.notice.green{border-color:#176044;background:#06251d;color:#a9f5d5}
-.drop{border:1px dashed #31516d;border-radius:11px;background:#071321;text-align:center;padding:24px;cursor:pointer}.drop.drag{border-color:var(--g);background:#09251e}.plus{font-size:28px;color:var(--g)}
-button,label.btn{display:inline-block;border:1px solid #28506a;border-radius:8px;background:#10243a;color:var(--t);padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer}button.primary{background:#063d2c;border-color:#087b53}button.danger{border-color:#713747}button:hover,label.btn:hover{border-color:var(--b)}button:disabled{opacity:.4;cursor:not-allowed}
-input[type=file]{display:none}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.muted{font-size:12px;color:var(--m);line-height:1.6}
-.list{display:grid;gap:8px;margin-top:12px}.item{display:flex;align-items:center;gap:10px;background:#081321;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}.name{font-size:13px;overflow-wrap:anywhere}.meta{font:10px ui-monospace,monospace;color:var(--m);margin-top:4px}.grow{flex:1;min-width:0}.tag{font:10px ui-monospace,monospace;color:var(--g);border:1px solid #176044;padding:4px 6px;border-radius:20px;white-space:nowrap}
-.kv{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #17283b;padding:9px 0;font:11px ui-monospace,monospace}.kv span:first-child{color:var(--m)}
-.log{height:165px;overflow:auto;background:#050c16;border:1px solid #17283b;border-radius:9px;padding:10px;font:11px/1.7 ui-monospace,monospace;color:#9bb3c9}.log div{overflow-wrap:anywhere}
-dialog{width:min(900px,calc(100% - 24px));max-height:90vh;background:#081321;color:var(--t);border:1px solid var(--line);border-radius:12px;padding:16px}dialog::backdrop{background:#000c}dialog iframe,dialog img,dialog video{width:100%;max-height:70vh;object-fit:contain;background:#000;border:0}
-@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{align-items:flex-start;flex-direction:column}.panel{padding:15px}}
+:root{--bg:#070b14;--panel:#0e1625;--panel2:#121e30;--line:#223149;--text:#edf4ff;--muted:#8fa2bd;--green:#36e0a1;--blue:#6ba9ff;--red:#ff647c;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#14243a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:28px 20px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border:1px solid #2e765f;background:linear-gradient(145deg,#153d36,#0c1c27);border-radius:14px;display:grid;place-items:center;color:var(--green);font-size:24px;box-shadow:0 0 28px #1bd69b22}.brand h1{font-size:17px;letter-spacing:.16em;margin:0}.brand small{color:var(--muted);letter-spacing:.12em}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+nav{display:flex;gap:8px;margin-bottom:22px;background:#0b1320;border:1px solid var(--line);padding:6px;border-radius:14px;width:max-content;max-width:100%}.tab{border:0;background:transparent;color:var(--muted);padding:10px 18px;border-radius:10px;font-weight:650}.tab.active{background:#1b2c40;color:#fff;box-shadow:inset 0 0 0 1px #344b67}
+.hero{margin:10px 0 22px}.eyebrow{font-size:11px;color:var(--green);letter-spacing:.2em;font-weight:800}.hero h2{font-size:clamp(26px,4vw,38px);line-height:1.12;margin:7px 0}.hero p{color:var(--muted);margin:0;max-width:700px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:18px}.card{background:linear-gradient(160deg,#111d2e,#0c1421);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;box-shadow:0 12px 35px #0003}.card h3{font-size:15px;margin:0 0 14px}.drop{border:1.5px dashed #3b5875;background:#0a1524;border-radius:15px;padding:30px 16px;text-align:center;transition:.2s}.drop.drag{border-color:var(--green);background:#102b2a}.drop .glyph{font-size:30px;color:var(--green)}.drop strong{display:block;margin:6px 0}.muted{color:var(--muted);font-size:13px}.btn{border:1px solid #334a66;background:#1a2a40;color:var(--text);padding:10px 14px;border-radius:11px;font-weight:700}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(100deg,#13a979,#087d78);border-color:#28c99a;color:#031710}.btn.blue{background:#17365c;border-color:#315f91}.btn.ghost{background:transparent}.btn.danger{color:#ff9aaa;border-color:#673747;background:#261522}.btn:disabled{opacity:.42;cursor:not-allowed}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.field{margin-top:16px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.input{width:100%;background:#080f1a;border:1px solid #2b3c53;color:var(--text);border-radius:10px;padding:12px;outline:none}.input:focus{border-color:#43c99a;box-shadow:0 0 0 3px #43c99a18}.auth-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-box{border:1px solid var(--line);background:#0a1422;border-radius:13px;padding:13px}.auth-box h4{margin:0 0 8px;font-size:13px}.auth-box p{margin:0 0 10px;color:var(--muted);font-size:12px}.list{display:grid;gap:9px;margin-top:14px}.file{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#0a1421;border-radius:13px;padding:11px;min-width:0}.file-icon{width:42px;height:42px;border-radius:11px;background:#17283c;display:grid;place-items:center;color:#9dc5ff;font-size:20px;flex:none}.file-icon.shield{background:#10352e;color:var(--green)}.file-main{min-width:0;flex:1}.file-name{font-weight:700;overflow-wrap:anywhere}.file-meta{font-size:11px;color:var(--muted)}.file-actions{display:flex;gap:6px;flex-wrap:wrap}.file-actions .btn{padding:7px 9px;font-size:12px}.empty{border:1px dashed #293b52;border-radius:13px;padding:22px;text-align:center;color:var(--muted);font-size:13px}.full{width:100%;margin-top:16px;padding:13px}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.progress{height:6px;background:#1b2b40;border-radius:9px;overflow:hidden;margin-top:12px;display:none}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#15aa7a,#6ae7b8);transition:width .2s}.log{margin-top:12px;color:var(--muted);font-size:12px;min-height:18px;overflow-wrap:anywhere}.security{display:grid;gap:10px}.security-item{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0a1421}.security-item b{display:block;font-size:13px}.security-item span{display:block;color:var(--muted);font-size:12px}.pill{font-size:10px;color:var(--green);border:1px solid #276c57;padding:3px 7px;border-radius:999px;white-space:nowrap}.hidden{display:none!important}.notice{border:1px solid #725c2b;background:#2a2415;color:#f4d994;padding:12px;border-radius:12px;font-size:12px;margin:0 0 18px}.notice.red{border-color:#743849;background:#2a1720;color:#ffb3c0}.notice.green{border-color:#276c57;background:#10271f;color:#a8f2d4}.preview{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#08111d}.preview img,.preview video{max-width:100%;max-height:300px;border-radius:8px}.preview iframe{width:100%;height:380px;border:0;background:white;border-radius:8px}
+footer{margin-top:24px;color:#71839c;font-size:11px;text-align:center}
+
+.work-controls,.file-panel{min-width:0}
+.file-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.file-panel-head h3{margin:0;font-size:14px}
+.file-list-scroll{max-height:470px;overflow:auto;overscroll-behavior:contain;padding-right:3px}
+.file-list-scroll .list{margin-top:0}
+.file-panel .file{background:#0d1928}
+.file-panel-footer{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.file-panel-footer .btn{width:100%}
+@media(max-width:780px){.file-list-scroll{max-height:320px}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.shell{padding:18px 13px 44px}.card{padding:16px}.auth-options{grid-template-columns:1fr}.status{display:none}.file{align-items:flex-start}.file-actions{flex-direction:column}.file-actions .btn{white-space:nowrap}}
 </style>
 </head>
-<body><main>
-<header><div><h1>SECURE VAULT</h1><div class="sub">CLASSIFIED FILE MANAGEMENT SYSTEM</div></div><div class="status" id="system">● INITIALIZING CRYPTOGRAPHY</div></header>
-<div class="notice red" id="securityNotice"><b>SECURITY STATUS</b><br>ML-KEM-1024 + AES-256-GCM + WebAuthn PRF構成。ML-KEMライブラリは固定バージョンのESM配信元から読み込みます。CDN接続が必要です。これは実装コードであり、独立監査・実機検証済み製品ではありません。本番の最高機密データには、監査・テスト完了前に使用しないでください。</div>
-<div class="grid">
-<section class="panel wide"><h2><b>01</b> / FILE UPLOAD</h2><div class="drop" id="drop"><div class="plus">＋</div><b>ファイルを選択 / ドラッグ＆ドロップ</b><div class="muted">複数ファイル対応 · ファイルはブラウザ内で処理</div><div class="actions" style="justify-content:center"><label class="btn" for="files">SELECT FILES</label></div></div><input id="files" type="file" multiple><div class="list" id="selected"><div class="muted">ファイル未選択</div></div><div class="actions"><button id="clear">CLEAR SELECTION</button></div></section>
-<section class="panel"><h2><b>02</b> / PASSKEY REGISTRATION</h2><div class="kv"><span>PASSKEY STATUS</span><span id="pk">NOT REGISTERED</span></div><div class="kv"><span>PRF STATUS</span><span id="prf">NOT VERIFIED</span></div><div class="muted" style="margin-top:10px">PRF非対応の認証器は拒否します。認証情報の同期はPRF出力の移行を保証しません。パスキーを失うと復号不能になる場合があります。</div><div class="actions"><button class="primary" id="register">REGISTER PASSKEY</button></div></section>
-<section class="panel"><h2><b>03</b> / ENCRYPTION</h2><div class="kv"><span>FILE CIPHER</span><span>AES-256-GCM</span></div><div class="kv"><span>KEY ENCAPSULATION</span><span>ML-KEM-1024</span></div><div class="kv"><span>KEY PROTECTION</span><span>WEBAUTHN PRF / HKDF</span></div><div class="actions"><button class="primary" id="encrypt">ENCRYPT FILES</button><button id="decrypt">UNLOCK & DECRYPT ALL</button></div><div class="notice" id="progress">READY</div></section>
-<section class="panel wide"><h2><b>04</b> / ENCRYPTED ARCHIVE</h2><div class="actions"><button id="download" disabled>DOWNLOAD ENCRYPTED BUNDLE</button><label class="btn" for="bundle">LOAD .SVLT</label></div><input id="bundle" type="file" accept=".svlt,application/json"><div class="muted" id="archiveMeta">ARCHIVE EMPTY</div><div class="list" id="archive"></div></section>
-<section class="panel wide"><h2><b>05</b> / SYSTEM LOG</h2><div class="log" id="log"></div></section>
-</div><footer class="muted" style="text-align:center;margin-top:20px">CLIENT-SIDE ENCRYPTION · ML-KEM-1024 · AES-256-GCM · WEBAUTHN PRF</footer></main>
-<dialog id="preview"><div class="actions" style="justify-content:space-between;margin:0 0 12px"><b id="previewName">PREVIEW</b><button id="closePreview">CLOSE</button></div><div id="previewBody"></div></dialog>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="logo">⬡</div><div><h1>SECURE VAULT</h1><small>HYBRID FILE ENCRYPTION</small></div></div>
+ <div class="status">● LOCAL PROCESSING ONLY</div>
+</header>
+<nav><button class="tab active" data-page="encrypt">⌑　暗号化</button><button class="tab" data-page="decrypt">◇　復号</button></nav>
+
+<section id="encryptPage">
+ <div class="hero"><div class="eyebrow">ENCRYPTION DASHBOARD</div><h2>ファイルを保護する。</h2><p>ファイルは端末内で処理されます。暗号化後、独自形式の .svault ファイルとして保存できます。</p></div>
+ <div class="notice red" id="cryptoNotice">PQCライブラリを読み込み中です。暗号化機能は準備完了までお待ちください。</div>
+ <div class="grid">
+  <div class="card work-card">
+   <div class="work-controls">
+    <h3>01　ファイルを追加</h3>
+    <div class="drop" id="encDrop"><div class="glyph">⇧</div><strong>ファイルをドラッグ＆ドロップ</strong><div class="muted">または端末からファイルを選択（複数選択可）</div><div style="margin-top:14px"><button class="btn" id="chooseEnc">ファイルを選択</button><input id="encInput" type="file" multiple hidden></div></div>
+    <div class="field"><label>02　認証方式を選択</label><div class="auth-options">
+     <div class="auth-box"><h4>パスワード</h4><p>別端末でも利用できる認証方式。強力で長いパスワードを推奨。</p><input class="input" id="encPassword" type="password" autocomplete="new-password" placeholder="暗号化用パスワード"><div class="row" style="margin-top:8px"><button class="btn" id="usePassword">このパスワードを使用</button><span class="pill" id="passwordState">未選択</span></div></div>
+     <div class="auth-box"><h4>パスキー（実験的）</h4><p>WebAuthn PRF対応の認証器が必要です。利用する認証アプリはブラウザ・OSの選択画面で選択します。HTTPSまたはlocalhostで利用してください。</p><div class="row"><button class="btn blue" id="registerPasskey">新しいパスキーを登録</button></div><div class="row" style="margin-top:8px"><button class="btn" id="usePasskey" disabled>登録済みパスキーを使用</button><span class="pill" id="passkeyState">未登録</span></div></div>
+    </div></div>
+    <button class="btn primary full" id="encryptBtn" disabled>⬡　暗号化を実行</button>
+    <div class="progress" id="encProgress"><i></i></div><div class="log" id="encLog"></div>
+   </div>
+  </div>
+  <aside class="card file-panel">
+   <div class="file-panel-head"><h3>アップロード済みファイル</h3><button class="btn ghost" id="clearEnc">すべて削除</button></div>
+   <div class="file-list-scroll"><div class="list" id="encList"><div class="empty">まだファイルがありません。</div></div></div>
+   <div class="file-panel-footer"><button class="btn" id="downloadAllEnc" disabled>一括ダウンロード（.svaultpack）</button></div>
+  </aside>
+ </div>
+</section>
+
+<section id="decryptPage" class="hidden">
+ <div class="hero"><div class="eyebrow">DECRYPTION DASHBOARD</div><h2>安全にファイルを復元する。</h2><p>.svault または .svaultpack を読み込み、暗号化時に使用した認証方式で復号します。</p></div>
+ <div class="grid">
+  <div class="card work-card">
+   <div class="work-controls">
+    <h3>01　暗号化済みファイルを追加</h3>
+    <div class="drop" id="decDrop"><div class="glyph">⇩</div><strong>.svault / .svaultpack を追加</strong><div class="muted">暗号化済みファイルのみ追加できます</div><div style="margin-top:14px"><button class="btn" id="chooseDec">ファイルを選択</button><input id="decInput" type="file" accept="*/*" multiple hidden></div></div>
+    <div class="note">スマートフォンで拡張子フィルターが対応しない場合に備え、ファイル選択画面では全ファイルを表示します。追加時に .svault / .svaultpack の拡張子をアプリ側で検証します。</div>
+    <div class="field"><label>02　認証情報</label><div class="auth-options">
+     <div class="auth-box"><h4>パスワード</h4><input class="input" id="decPassword" type="password" autocomplete="current-password" placeholder="暗号化時のパスワード"></div>
+     <div class="auth-box"><h4>パスキー</h4><p>暗号化時に登録したパスキーを使用します。認証器の選択画面はブラウザ・OSが表示します。</p><button class="btn blue" id="decryptPasskey">パスキーで認証</button></div>
+    </div></div>
+    <button class="btn primary full" id="decryptBtn" disabled>◇　復号を実行</button>
+    <div class="progress" id="decProgress"><i></i></div><div class="log" id="decLog"></div>
+   </div>
+  </div>
+  <aside class="card file-panel">
+   <div class="file-panel-head"><h3>暗号化済みファイル</h3><span class="pill">SVault / SVaultPack</span></div>
+   <div class="file-list-scroll"><div class="list" id="decList"><div class="empty">暗号化済みファイルがありません。</div></div></div>
+   <div class="file-panel-footer">
+    <button class="btn" id="downloadAllDec" disabled>復号済みを一括ダウンロード</button>
+    <div style="margin-top:12px"><h3 style="margin:0 0 8px">復号済みファイル</h3><div class="file-list-scroll" style="max-height:240px"><div class="list" id="restoredList"></div></div></div>
+   </div>
+  </aside>
+ </div>
+</section>
+<footer>SECURE VAULT · CLIENT-SIDE PROCESSING · AES-256-GCM + ML-KEM-1024<br>パスキーはWebAuthn PRF対応環境でのみ使用可能です。</footer>
+</div>
+
 <script type="module">
-import {generateMlKem1024KeyPair,createMlKem1024Encapsulator,createMlKem1024Decapsulator} from "https://esm.sh/@webpqc/mlkem@3.2.0";
-"use strict";
-const $=id=>document.getElementById(id), te=new TextEncoder(), td=new TextDecoder();
-const DB="secure-vault-db-v1", STORE="keyrecords", REC="primary";
-let selected=[],bundle=null,sessionDek=null,unlocked=[],idle=null,previewUrl=null,kemReady=false;
-const b64=a=>{let s="";for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s)};
-const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const random=n=>crypto.getRandomValues(new Uint8Array(n));
-const now=()=>new Date().toLocaleString("ja-JP",{hour12:false});
-const log=s=>{let d=document.createElement("div");d.textContent=`[${now()}] ${s}`;$("log").append(d);$("log").scrollTop=$("log").scrollHeight};
-const setStatus=s=>$("progress").textContent=s;
-const fmt=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(2)} MB`;
-function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
-async function dbGet(k){const d=await db();return new Promise((res,rej)=>{let t=d.transaction(STORE).objectStore(STORE).get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);t.transaction.oncomplete=()=>d.close()})}
-async function dbPut(k,v){const d=await db();return new Promise((res,rej)=>{let tx=d.transaction(STORE,"readwrite");tx.objectStore(STORE).put(v,k);tx.oncomplete=()=>{d.close();res()};tx.onerror=()=>{d.close();rej(tx.error)}})}
-function secure(){if(!isSecureContext||!crypto?.subtle||!navigator.credentials)throw Error("HTTPSまたはlocalhostとWeb Crypto / WebAuthnが必要です")}
-async function prfFromCredential(cred,salt){const out=cred.getClientExtensionResults?.()?.prf?.results?.first;if(!out)throw Error("認証器からPRF出力がありません。通常認証へのフォールバックは禁止されています。");return new Uint8Array(out)}
-async function derivePrfAes(prfOut,salt){const material=await crypto.subtle.importKey("raw",prfOut,"HKDF",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt,info:te.encode("SECURE-VAULT-MLKEM-PRIVATE-KEY-WRAP-v1")},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function auth(credentialId,salt){secure();const id=un64(credentialId);const c=await navigator.credentials.get({publicKey:{challenge:random(32),rpId:location.hostname,allowCredentials:[{type:"public-key",id}],userVerification:"required",timeout:60000,extensions:{prf:{eval:{first:salt}}}}});if(!c)throw Error("パスキー認証がキャンセルされました");const output=await prfFromCredential(c,salt);const key=await derivePrfAes(output,salt);output.fill(0);touch();log("PASSKEY AUTHENTICATION SUCCESS — PRF VERIFIED");return key}
-function touch(){clearTimeout(idle);idle=setTimeout(lock,5*60*1000)}
-function lock(){sessionDek=null;unlocked=[];if(idle)clearTimeout(idle);log("SESSION LOCKED — KEY REFERENCES RELEASED");renderArchive()}
-async function register(){
- secure();if(!window.PublicKeyCredential)throw Error("WebAuthn非対応ブラウザです");
- const salt=random(32),challenge=random(32),uid=random(32);
- const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:"SECURE VAULT",id:location.hostname},user:{id:uid,name:"secure-vault-user",displayName:"SECURE VAULT"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{residentKey:"required",userVerification:"required"},timeout:60000,attestation:"none",extensions:{prf:{eval:{first:salt}}}});
- if(!cred)throw Error("登録がキャンセルされました");
- const ext=cred.getClientExtensionResults?.();if(ext?.prf?.enabled!==true)throw Error("この認証器はWebAuthn PRF非対応です。登録を拒否しました。");
- const id=b64(new Uint8Array(cred.rawId));
- const prfCred=await navigator.credentials.get({publicKey:{challenge:random(32),rpId:location.hostname,allowCredentials:[{type:"public-key",id:cred.rawId}],userVerification:"required",timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
- if(!prfCred)throw Error("PRF確認認証がキャンセルされました");
- const out=await prfFromCredential(prfCred,salt),wrapKey=await derivePrfAes(out,salt);out.fill(0);
- const [pk,sk]=await generateMlKem1024KeyPair({useWebCrypto:false});
- const iv=random(12),aad=te.encode("SVLT-MLKEM-SK-WRAP-v1"),wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad,tagLength:128},wrapKey,sk);
- const record={credentialId:id,prfSalt:b64(salt),publicKey:b64(pk),privateKeyIv:b64(iv),wrappedPrivateKey:b64(new Uint8Array(wrapped)),created:new Date().toISOString()};
- await dbPut(REC,record);sk.fill(0);
- $("pk").textContent="REGISTERED";$("prf").textContent="VERIFIED";log("PASSKEY REGISTERED — PRF VERIFIED — ML-KEM-1024 KEYPAIR CREATED");
-}
-async function getRecord(){const r=await dbGet(REC);if(!r)throw Error("このブラウザにパスキー登録情報がありません");return r}
-async function encryptSelected(){
- if(!selected.length)throw Error("暗号化するファイルを選択してください");
- const rec=await getRecord();await auth(rec.credentialId,un64(rec.prfSalt));
- const kem=await createMlKem1024Encapsulator(un64(rec.publicKey),{useWebCrypto:false}),[kemCt,shared]=await kem.encap();
- const kdfSalt=random(32),material=await crypto.subtle.importKey("raw",shared,"HKDF",false,["deriveKey"]);shared.fill(0);
- const dek=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:kdfSalt,info:te.encode("SECURE-VAULT-FILE-CONTENT-v1")},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
- const entries=[],manifest={version:1,created:new Date().toISOString(),files:[]};
- for(let i=0;i<selected.length;i++){
-  const f=selected[i],iv=random(12),aad=te.encode(`SVLT1:FILE:${i}`);
-  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad,tagLength:128},dek,await f.arrayBuffer());
-  entries.push({iv:b64(iv),cipher:b64(new Uint8Array(cipher))});
-  manifest.files.push({name:f.name,type:f.type||"application/octet-stream",size:f.size,index:i});
-  setStatus(`ENCRYPTING ${i+1}/${selected.length}`);log(`FILE ENCRYPTED ${i+1}/${selected.length}`);
- }
- const mIv=random(12),mAad=te.encode("SVLT1:MANIFEST"),mCipher=await crypto.subtle.encrypt({name:"AES-GCM",iv:mIv,additionalData:mAad,tagLength:128},dek,te.encode(JSON.stringify(manifest)));
- bundle={format:"SECURE-VAULT-SVLT",version:1,kdf:"HKDF-SHA-256",contentCipher:"AES-256-GCM",kem:"ML-KEM-1024-FIPS203",credentialId:rec.credentialId,prfSalt:rec.prfSalt,publicKey:rec.publicKey,privateKeyIv:rec.privateKeyIv,wrappedPrivateKey:rec.wrappedPrivateKey,kemCiphertext:b64(kemCt),kdfSalt:b64(kdfSalt),manifestIv:b64(mIv),manifest:b64(new Uint8Array(mCipher)),entries};
- sessionDek=null;unlocked=[];renderArchive();$("download").disabled=false;$("archiveMeta").textContent=`LOCKED/ENCRYPTED BUNDLE READY · ${entries.length} FILES`;setStatus(`ENCRYPTION COMPLETE — ${entries.length} FILE(S)`);log("ML-KEM-1024 ENCAPSULATION COMPLETED");log("ENCRYPTION COMPLETED — CONTAINER READY");touch();
-}
-async function loadBundle(file){if(file.size>1_500_000_000)throw Error("コンテナ上限（約1.5GB）を超えています");const obj=JSON.parse(await file.text());if(obj.format!=="SECURE-VAULT-SVLT"||obj.version!==1||obj.kem!=="ML-KEM-1024-FIPS203"||!Array.isArray(obj.entries)||obj.entries.length>10000)throw Error("不正または未対応のコンテナです");for(const k of ["credentialId","prfSalt","publicKey","privateKeyIv","wrappedPrivateKey","kemCiphertext","kdfSalt","manifestIv","manifest"])if(typeof obj[k]!=="string")throw Error("コンテナ構造が不正です");bundle=obj;sessionDek=null;unlocked=[];$("download").disabled=false;$("archiveMeta").textContent=`LOCKED CONTAINER · ${obj.entries.length} ENCRYPTED FILE(S)`;renderArchive();log("SVLT CONTAINER LOADED — NOT DECRYPTED")}
-async function decryptAll(){
- if(!bundle)throw Error("先に.svltコンテナを読み込んでください");
- const salt=un64(bundle.prfSalt),wrapKey=await auth(bundle.credentialId,salt);
- const skRaw=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(bundle.privateKeyIv),additionalData:te.encode("SVLT-MLKEM-SK-WRAP-v1"),tagLength:128},wrapKey,un64(bundle.wrappedPrivateKey));
- const sk=new Uint8Array(skRaw),decap=await createMlKem1024Decapsulator(sk,{useWebCrypto:false});
- const shared=await decap.decap(un64(bundle.kemCiphertext));decap.destroy();sk.fill(0);
- const material=await crypto.subtle.importKey("raw",shared,"HKDF",false,["deriveKey"]);shared.fill(0);
- const dek=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:un64(bundle.kdfSalt),info:te.encode("SECURE-VAULT-FILE-CONTENT-v1")},material,{name:"AES-GCM",length:256},false,["decrypt"]);
- const manifestPlain=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(bundle.manifestIv),additionalData:te.encode("SVLT1:MANIFEST"),tagLength:128},dek,un64(bundle.manifest));
- const manifest=JSON.parse(td.decode(manifestPlain));if(manifest.version!==1||!Array.isArray(manifest.files)||manifest.files.length!==bundle.entries.length)throw Error("マニフェスト検証失敗");
- const result=[];
- for(let i=0;i<bundle.entries.length;i++){
-  const meta=manifest.files[i];if(meta.index!==i)throw Error("ファイル順序が不正です");
-  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(bundle.entries[i].iv),additionalData:te.encode(`SVLT1:FILE:${i}`),tagLength:128},dek,un64(bundle.entries[i].cipher));
-  if(plain.byteLength!==meta.size)throw Error(`ファイルサイズ検証失敗: ${i+1}`);
-  result.push({name:safeName(meta.name),type:safeType(meta.type),size:meta.size,blob:new Blob([plain],{type:safeType(meta.type)}),ok:true});
-  setStatus(`VERIFYING / DECRYPTING ${i+1}/${bundle.entries.length}`);log(`AES-GCM AUTHENTICATION VERIFIED ${i+1}/${bundle.entries.length}`);
- }
- sessionDek=dek;unlocked=result;renderArchive();$("archiveMeta").textContent=`${result.length} FILE(S) AUTHENTICATED AND DECRYPTED`;setStatus(`DECRYPTION COMPLETE — ${result.length} FILE(S)`);log("BUNDLE DECRYPTION COMPLETED — ONE PASSKEY AUTHENTICATION");touch();
-}
-function safeName(n){return String(n||"file").replace(/[\\/\0]/g,"_").replace(/^\.+/,"_").slice(0,240)||"file"}
-function safeType(t){const a=["application/pdf","image/png","image/jpeg","image/gif","image/webp","video/mp4","video/webm","text/plain"];return a.includes(t)?t:"application/octet-stream"}
-function downloadOne(f){if(!f?.ok)return;const u=URL.createObjectURL(f.blob),a=document.createElement("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);log("FILE DOWNLOADED")}
-function previewOne(f){if(!f?.ok)return;const type=safeType(f.type);if(!["application/pdf","image/png","image/jpeg","image/gif","image/webp","video/mp4","video/webm"].includes(type)){log("PREVIEW BLOCKED — UNSUPPORTED TYPE");return}if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f.blob);$("previewName").textContent=f.name;const root=$("previewBody");root.replaceChildren();let el;if(type==="application/pdf"){el=document.createElement("iframe");el.src=previewUrl;el.title="PDF preview"}else if(type.startsWith("image/")){el=document.createElement("img");el.src=previewUrl;el.alt=f.name}else{el=document.createElement("video");el.src=previewUrl;el.controls=true;el.playsInline=true}root.append(el);$("preview").showModal();log("PREVIEW OPENED")}
-function renderSelected(){const root=$("selected");root.replaceChildren();if(!selected.length){root.textContent="ファイル未選択";root.className="list muted";return}root.className="list";selected.forEach(f=>{const row=document.createElement("div");row.className="item";const w=document.createElement("div");w.className="grow";const n=document.createElement("div");n.className="name";n.textContent=f.name;const m=document.createElement("div");m.className="meta";m.textContent=`${fmt(f.size)} · ${f.type||"unknown"}`;w.append(n,m);const t=document.createElement("span");t.className="tag";t.textContent="READY";row.append(w,t);root.append(row)})}
-function renderArchive(){const root=$("archive");root.replaceChildren();if(!unlocked.length){root.textContent="ARCHIVE LOCKED / EMPTY";return}unlocked.forEach(f=>{const row=document.createElement("div");row.className="item";const w=document.createElement("div");w.className="grow";const n=document.createElement("div");n.className="name";n.textContent=f.name;const m=document.createElement("div");m.className="meta";m.textContent=`${fmt(f.size)} · ${f.type}`;w.append(n,m);const tag=document.createElement("span");tag.className="tag";tag.textContent=f.ok?"AUTHENTICATED":"INTEGRITY FAILED";row.append(w,tag);if(f.ok){const dl=document.createElement("button");dl.textContent="DOWNLOAD";dl.onclick=()=>downloadOne(f);const pv=document.createElement("button");pv.textContent="PREVIEW";pv.onclick=()=>previewOne(f);row.append(dl,pv)}root.append(row)})}
-$("register").onclick=()=>register().catch(e=>{log("REGISTRATION FAILED — "+e.message);alert(e.message)});
-$("encrypt").onclick=()=>encryptSelected().catch(e=>{log("ENCRYPTION FAILED — "+e.message);setStatus("ENCRYPTION FAILED");alert(e.message)});
-$("decrypt").onclick=()=>decryptAll().catch(e=>{log("DECRYPTION FAILED — "+e.message);setStatus("DECRYPTION FAILED");alert("復号できませんでした: "+e.message)});
-$("files").onchange=e=>{selected.push(...e.target.files);renderSelected();log(`${e.target.files.length} FILE(S) SELECTED`);e.target.value=""};
-$("clear").onclick=()=>{selected=[];renderSelected();log("FILE SELECTION CLEARED")};
-$("bundle").onchange=e=>{const f=e.target.files[0];if(f)loadBundle(f).catch(err=>alert(err.message));e.target.value=""};
-$("download").onclick=()=>{if(!bundle)return;const blob=new Blob([JSON.stringify(bundle)],{type:"application/vnd.secure-vault+json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="SECURE_BUNDLE.svlt";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);log("ENCRYPTED BUNDLE DOWNLOADED")};
-$("closePreview").onclick=()=>{$("preview").close();$("previewBody").replaceChildren();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null};
-const dz=$("drop");dz.onclick=e=>{if(!e.target.closest("label"))$("files").click()};["dragenter","dragover"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("drag")}));["dragleave","drop"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove("drag")}));dz.addEventListener("drop",e=>{selected.push(...e.dataTransfer.files);renderSelected();log(`${e.dataTransfer.files.length} FILE(S) ADDED`)});
-try{secure();await createMlKem1024Encapsulator;kemReady=true;$("system").textContent="● CRYPTO MODULE LOADED";$("securityNotice").className="notice";$("securityNotice").innerHTML="<b>CRYPTO MODULE LOADED</b><br>ML-KEM-1024ライブラリを読み込みました。これは暗号処理の実装を含む試作コードです。監査・実機テストは未完了です。";log("SYSTEM INITIALIZED");log("ML-KEM-1024 MODULE LOADED");if(await dbGet(REC)){$("pk").textContent="REGISTERED";$("prf").textContent="NOT VERIFIED";log("LOCAL ENCRYPTED KEY RECORD FOUND")}}catch(e){$("system").textContent="● CRYPTO MODULE ERROR";$("securityNotice").className="notice red";log("INITIALIZATION FAILED — "+e.message);$("encrypt").disabled=true;$("decrypt").disabled=true}
-document.addEventListener("click",()=>{if(sessionDek)touch()},{passive:true});
-</script></body></html>
+import { ml_kem768, ml_kem1024 } from 'https://esm.sh/@noble/post-quantum@0.7.1/ml-kem.js';
+
+const $=id=>document.getElementById(id);
+const encFiles=[], encOutputs=[], decFiles=[], restored=[];
+let selectedAuth=null, registeredCredential=null, passkeyPrf=null, passkeyPrfSalt=null, pqReady=false;
+const te=new TextEncoder(), td=new TextDecoder();
+const MAGIC='SVLT', PACK='SVPK', VERSION=2, PACK_VERSION=1;
+const b64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rand=n=>crypto.getRandomValues(new Uint8Array(n));
+const concat=(...arr)=>{let n=arr.reduce((s,a)=>s+a.length,0),o=new Uint8Array(n),p=0;for(const a of arr){o.set(a,p);p+=a.length}return o};
+const jsonBytes=o=>te.encode(JSON.stringify(o));
+const parseJson=b=>JSON.parse(td.decode(b));
+const toHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const formatSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const safeName=s=>String(s||'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,180)||'file';
+const download=(blob,name)=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=safeName(name);a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+const show=(id,msg)=>$(id).textContent=msg;
+const setProgress=(prefix,p)=>{const el=$(prefix+'Progress');el.style.display='block';el.firstElementChild.style.width=p+'%'};
+const clearProgress=prefix=>{const el=$(prefix+'Progress');el.style.display='none';el.firstElementChild.style.width='0%'};
+const fileIcon=f=>{let t=(f.name||'').split('.').pop().toLowerCase();return ({pdf:'▤',png:'▧',jpg:'▧',jpeg:'▧',webp:'▧',mp4:'▶',mov:'▶',mp3:'♫',txt:'≡',docx:'▤',xlsx:'▦'})[t]||'▧'};
+function switchPage(page){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('encryptPage').classList.toggle('hidden',page!=='encrypt');$('decryptPage').classList.toggle('hidden',page!=='decrypt')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
+
+function renderEnc(){const box=$('encList');box.innerHTML='';if(!encFiles.length){box.innerHTML='<div class="empty">まだファイルがありません。</div>';return}encFiles.forEach((f,i)=>{const d=document.createElement('div');d.className='file';d.innerHTML=`<div class="file-icon">${fileIcon(f)}</div><div class="file-main"><div class="file-name"></div><div class="file-meta">${formatSize(f.size)} · 未暗号化</div></div><div class="file-actions"><button class="btn danger">削除</button></div>`;d.querySelector('.file-name').textContent=f.name;d.querySelector('button').onclick=()=>{encFiles.splice(i,1);renderEnc();updateButtons()};box.append(d)})}
+function renderEncOutputs(){const box=$('encList');if(!encOutputs.length)return;box.innerHTML='';encOutputs.forEach((o,i)=>{const d=document.createElement('div');d.className='file';d.innerHTML=`<div class="file-icon shield">⬡</div><div class="file-main"><div class="file-name"></div><div class="file-meta">ENCRYPTED · ${formatSize(o.blob.size)} · AES-256-GCM + ML-KEM-1024</div></div><div class="file-actions"><button class="btn">保存</button></div>`;d.querySelector('.file-name').textContent=o.name;d.querySelector('button').onclick=()=>download(o.blob,o.name);box.append(d)})}
+function renderDec(){const box=$('decList');box.innerHTML='';if(!decFiles.length){box.innerHTML='<div class="empty">暗号化済みファイルがありません。</div>';return}decFiles.forEach((f,i)=>{const d=document.createElement('div');d.className='file';d.innerHTML='<div class="file-icon shield">⬡</div><div class="file-main"><div class="file-name"></div><div class="file-meta"></div></div><div class="file-actions"><button class="btn danger">削除</button></div>';d.querySelector('.file-name').textContent=f.name;d.querySelector('.file-meta').textContent=formatSize(f.size);d.querySelector('button').onclick=()=>{decFiles.splice(i,1);renderDec();updateButtons()};box.append(d)})}
+function renderRestored(){const box=$('restoredList');box.innerHTML='';restored.forEach((o,i)=>{const d=document.createElement('div');d.className='file';d.innerHTML='<div class="file-icon">✓</div><div class="file-main"><div class="file-name"></div><div class="file-meta"></div></div><div class="file-actions"><button class="btn">保存</button><button class="btn">プレビュー</button></div>';d.querySelector('.file-name').textContent=o.name;d.querySelector('.file-meta').textContent='RESTORED · '+formatSize(o.blob.size);const [save,preview]=d.querySelectorAll('button');save.onclick=()=>download(o.blob,o.name);preview.onclick=()=>previewFile(o);box.append(d)})}
+function previewFile(o){const w=window.open('','_blank');if(!w){alert('ポップアップがブロックされました。個別保存を利用してください。');return}const u=URL.createObjectURL(o.blob);const ext=o.name.split('.').pop().toLowerCase();if(['png','jpg','jpeg','gif','webp','svg'].includes(ext)){w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>${safeName(o.name)}</title><style>*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;padding:0;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center}img{display:block;width:100vw;height:100vh;object-fit:contain;}</style></head><body><img src="${u}" alt="${safeName(o.name)}"></body></html>`);w.document.close()}else if(['mp4','webm','ogg'].includes(ext)){w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeName(o.name)}</title><style>*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;padding:0;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center}video{display:block;width:100vw;height:100vh;object-fit:contain}</style></head><body><video src="${u}" controls autoplay playsinline></video></body></html>`);w.document.close()}else if(ext==='pdf')w.location.href=u;else if(['txt','csv','json','md','log'].includes(ext)){o.blob.text().then(t=>{w.document.body.style='background:#101827;color:white;font:14px monospace;white-space:pre-wrap;padding:20px';w.document.body.textContent=t})}else{w.close();alert('この形式はブラウザ内プレビューに対応していません。個別保存してください。')}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+function updateButtons(){$('encryptBtn').disabled=!pqReady||!encFiles.length||!selectedAuth;$('downloadAllEnc').disabled=!encOutputs.length;$('decryptBtn').disabled=!pqReady||!decFiles.length;$('downloadAllDec').disabled=!restored.length}
+function addFiles(files,target){for(const f of files){if(target==='enc')encFiles.push(f);else if(/\.(svault|svaultpack)$/i.test(f.name))decFiles.push(f);else show('decLog','対応していない拡張子です: '+f.name)}if(target==='enc')renderEnc();else renderDec();updateButtons()}
+$('chooseEnc').onclick=()=>$('encInput').click();$('encInput').onchange=e=>{addFiles(e.target.files,'enc');e.target.value=''};
+$('chooseDec').onclick=()=>$('decInput').click();$('decInput').onchange=e=>{addFiles(e.target.files,'dec');e.target.value=''};
+$('clearEnc').onclick=()=>{encFiles.splice(0);encOutputs.splice(0);renderEnc();updateButtons()};
+for(const [id,target] of [['encDrop','enc'],['decDrop','dec']]){const el=$(id);['dragenter','dragover'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();el.classList.add('drag')}));['dragleave','drop'].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();el.classList.remove('drag')}));el.addEventListener('drop',e=>addFiles(e.dataTransfer.files,target))}
+
+async function derivePassword(password,salt){const material=await crypto.subtle.importKey('raw',te.encode(password),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,256))}
+async function hkdf(ikm,salt,info){const key=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info:te.encode(info)},key,256))}
+async function importAes(raw,usages){return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,usages)}
+async function aesEncrypt(key,iv,data,aad){return new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},key,data))}
+async function aesDecrypt(key,iv,data,aad){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad,tagLength:128},key,data))}
+async function authMaterialForEncrypt(){if(selectedAuth==='password'){const p=$('encPassword').value;if(p.length<12)throw Error('パスワードは12文字以上にしてください。');const salt=rand(16);return {type:'password',salt:b64(salt),material:await derivePassword(p,salt)}}if(selectedAuth==='passkey'){if(!registeredCredential)throw Error('パスキーが登録されていません。');const salt=rand(32);const prf=await getPasskeyPrf(b64(registeredCredential.rawId),salt);return {type:'passkey',credentialId:b64(registeredCredential.rawId),prfSalt:b64(salt),material:prf}}throw Error('認証方式を選択してください')}
+async function registerPasskey(){if(!window.PublicKeyCredential||!navigator.credentials)throw Error('このブラウザはWebAuthnに対応していません。');if(!window.isSecureContext)throw Error('パスキー登録にはHTTPSまたはlocalhostが必要です。');const challenge=rand(32),userId=rand(16);const cred=await navigator.credentials.create({publicKey:{challenge,rp:{name:'SECURE VAULT',id:location.hostname},user:{id:userId,name:'vault-user',displayName:'SECURE VAULT User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'preferred',userVerification:'preferred'},timeout:60000,attestation:'none',extensions:{prf:{}}}});if(!cred)throw Error('パスキー登録がキャンセルされました。');registeredCredential=cred;localStorage.setItem('svaultCredentialId',b64(cred.rawId));$('passkeyState').textContent='登録済み';$('usePasskey').disabled=false;show('encLog','パスキーを登録しました。PRF対応を確認しています。')}
+async function getPasskeyPrf(credId,salt){const assertion=await navigator.credentials.get({publicKey:{challenge:rand(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64(credId)}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});if(!assertion)throw Error('パスキー認証に失敗しました。');const result=assertion.getClientExtensionResults().prf?.results?.first;if(!result)throw Error('この認証器はPRFに対応していません。パスワード方式を利用してください。');return new Uint8Array(result)}
+$('registerPasskey').onclick=async()=>{try{await registerPasskey();}catch(e){show('encLog',e.message)}};
+$('usePassword').onclick=()=>{selectedAuth='password';$('passwordState').textContent='選択中';$('passkeyState').textContent=registeredCredential?'登録済み':'未登録';updateButtons()};
+$('usePasskey').onclick=()=>{if(!registeredCredential)return;selectedAuth='passkey';$('passwordState').textContent='未選択';$('passkeyState').textContent='選択中';updateButtons()};
+
+function packBytes(entries){const header=jsonBytes({v:PACK_VERSION,files:entries.map(x=>({name:x.name,size:x.data.length}))});const parts=[te.encode(PACK),new Uint8Array([PACK_VERSION]),new Uint8Array([header.length>>>24,(header.length>>>16)&255,(header.length>>>8)&255,header.length&255]),header];for(const x of entries){const len=x.data.length;parts.push(new Uint8Array([len>>>24,(len>>>16)&255,(len>>>8)&255,len&255]),x.data)}return new Blob([concat(...parts)],{type:'application/octet-stream'})}
+function readU32(b,p){return new DataView(b.buffer,b.byteOffset+p,4).getUint32(0)}
+async function unpackPack(buffer){const b=new Uint8Array(buffer);if(td.decode(b.slice(0,4))!==PACK)throw Error('不正なSVaultPackファイルです。');const hl=readU32(b,5);let p=9;const meta=parseJson(b.slice(p,p+hl));p+=hl;const out=[];for(const f of meta.files){const len=readU32(b,p);p+=4;if(len>b.length-p)throw Error('コンテナが破損しています。');out.push({name:f.name,data:b.slice(p,p+len)});p+=len}if(p!==b.length)throw Error('コンテナ末尾に不明なデータがあります。');return out}
+async function encryptOne(file,auth,index,total){setProgress('enc',Math.round(index/total*100));const plain=new Uint8Array(await file.arrayBuffer());const kem=ml_kem1024.keygen();const encap=ml_kem1024.encapsulate(kem.publicKey);const salt=rand(32),iv=rand(12),wrapIv=rand(12),aad=te.encode('SECURE-VAULT|v1|'+safeName(file.name)+'|'+(file.type||'application/octet-stream'));const authKey=await hkdf(auth.material,salt,'SVLT-AUTH-WRAP');const wrapKey=await importAes(authKey,['encrypt']);const wrappedSk=await aesEncrypt(wrapKey,wrapIv,kem.secretKey,te.encode('SVLT-MLKEM-SECRET'));const combined=concat(encap.sharedSecret,await hkdf(auth.material,salt,'SVLT-AUTH-MIX'));const fileKeyRaw=await hkdf(combined,salt,'SVLT-FILE-KEY');const fileKey=await importAes(fileKeyRaw,['encrypt']);const ciphertext=await aesEncrypt(fileKey,iv,plain,aad);const meta={v:VERSION,name:file.name,size:file.size,type:file.type||'application/octet-stream',auth:{type:auth.type,salt:auth.salt||null,credentialId:auth.credentialId||null,prfSalt:auth.prfSalt||null,deriveSalt:b64(salt)},kem:{ciphertext:b64(encap.cipherText),wrappedSecretKey:b64(wrappedSk),wrapIv:b64(wrapIv)},iv:b64(iv),aad:b64(aad),data:b64(ciphertext)};return new Blob([te.encode(MAGIC),new Uint8Array([VERSION]),jsonBytes(meta)],{type:'application/vnd.secure-vault'})}
+async function decryptOne(buffer,password,passkeySecret){const b=new Uint8Array(buffer);if(td.decode(b.slice(0,4))!==MAGIC)throw Error('SVaultファイルではありません。');const meta=parseJson(b.slice(5));if(![1,2].includes(meta.v))throw Error('未対応のファイルバージョンです。');let material;if(meta.auth.type==='password'){if(!password)throw Error('パスワードを入力してください。');material=await derivePassword(password,unb64(meta.auth.salt))}else if(meta.auth.type==='passkey'){if(!passkeySecret)throw Error('パスキー認証が必要です。');material=passkeySecret}else throw Error('認証方式が不明です。');const salt=unb64(meta.auth.deriveSalt);const authKey=await hkdf(material,salt,'SVLT-AUTH-WRAP');const wrapKey=await importAes(authKey,['decrypt']);const sk=await aesDecrypt(wrapKey,unb64(meta.kem.wrapIv),unb64(meta.kem.wrappedSecretKey),te.encode('SVLT-MLKEM-SECRET'));const kemImpl=meta.v===1?ml_kem768:ml_kem1024;const shared=kemImpl.decapsulate(unb64(meta.kem.ciphertext),sk);const combined=concat(shared,await hkdf(material,salt,'SVLT-AUTH-MIX'));const fileKeyRaw=await hkdf(combined,salt,'SVLT-FILE-KEY');const fileKey=await importAes(fileKeyRaw,['decrypt']);const aad=te.encode('SECURE-VAULT|v1|'+safeName(meta.name)+'|'+(meta.type||'application/octet-stream'));const plain=await aesDecrypt(fileKey,unb64(meta.iv),unb64(meta.data),aad);return {name:safeName(meta.name),blob:new Blob([plain],{type:meta.type||'application/octet-stream'})}}
+$('encryptBtn').onclick=async()=>{try{$('encryptBtn').disabled=true;encOutputs.splice(0);const auth=await authMaterialForEncrypt();for(let i=0;i<encFiles.length;i++){show('encLog',`暗号化中 ${i+1}/${encFiles.length}: ${encFiles[i].name}`);const blob=await encryptOne(encFiles[i],auth,i,encFiles.length);encOutputs.push({name:safeName(encFiles[i].name)+'.svault',blob});setProgress('enc',Math.round((i+1)/encFiles.length*100))}renderEncOutputs();show('encLog','暗号化が完了しました。各ファイルを保存するか、一括ダウンロードしてください。');updateButtons()}catch(e){show('encLog','エラー: '+e.message)}finally{$('encryptBtn').disabled=false;updateButtons()}};
+$('downloadAllEnc').onclick=()=>{const entries=encOutputs.map(async o=>({name:o.name,data:new Uint8Array(await o.blob.arrayBuffer())}));Promise.all(entries).then(x=>download(packBytes(x),'secure-vault-files.svaultpack'))};
+
+$('decryptPasskey').onclick=()=>{show('decLog','パスキー情報は暗号化ファイルから読み取ります。復号を実行すると認証要求が表示されます。')};
+async function decryptEntry(buffer,passkeyCache){const raw=new Uint8Array(buffer);if(td.decode(raw.slice(0,4))!==MAGIC)throw Error('SVaultファイルではありません。');const meta=parseJson(raw.slice(5));let pk=null;if(meta.auth.type==='passkey'){if(!meta.auth.prfSalt||!meta.auth.credentialId)throw Error('このファイルのパスキー情報が不完全です。');const cacheKey=meta.auth.credentialId+':'+meta.auth.prfSalt;if(passkeyCache.has(cacheKey)){pk=passkeyCache.get(cacheKey)}else{pk=await getPasskeyPrf(meta.auth.credentialId,unb64(meta.auth.prfSalt));passkeyCache.set(cacheKey,pk)}}return decryptOne(buffer,$('decPassword').value,pk)}
+$('decryptBtn').onclick=async()=>{try{$('decryptBtn').disabled=true;restored.splice(0);const passkeyCache=new Map();for(let i=0;i<decFiles.length;i++){const f=decFiles[i],buf=await f.arrayBuffer();if(f.name.toLowerCase().endsWith('.svaultpack')){const entries=await unpackPack(buf);for(const ent of entries){const out=await decryptEntry(ent.data,passkeyCache);restored.push(out)}}else{const out=await decryptEntry(buf,passkeyCache);restored.push(out)}setProgress('dec',Math.round((i+1)/decFiles.length*100));show('decLog',`復号処理中 ${i+1}/${decFiles.length}`)}renderRestored();show('decLog','復号が完了しました。プレビューまたは個別・一括保存が可能です。');updateButtons()}catch(e){restored.splice(0);renderRestored();show('decLog','復号エラー: '+e.message+'（パスワード、パスキー、ファイルの整合性を確認してください）')}finally{$('decryptBtn').disabled=false;updateButtons()}};
+$('downloadAllDec').onclick=()=>{const entries=restored.map(async o=>({name:o.name,data:new Uint8Array(await o.blob.arrayBuffer())}));Promise.all(entries).then(x=>download(packBytes(x),'restored-files.svaultpack'))};
+
+try{const savedId=localStorage.getItem('svaultCredentialId');if(savedId){$('passkeyState').textContent='登録情報あり';$('usePasskey').disabled=false;$('usePasskey').onclick=async()=>{try{registeredCredential={rawId:unb64(savedId)};selectedAuth='passkey';$('passwordState').textContent='未選択';$('passkeyState').textContent='選択中';updateButtons()}catch(e){show('encLog',e.message)}}}}catch(e){}
+try{const test=ml_kem1024.keygen();const e=ml_kem1024.encapsulate(test.publicKey);const d=ml_kem1024.decapsulate(e.cipherText,test.secretKey);if(toHex(e.sharedSecret)!==toHex(d))throw Error('ML-KEM self-test failed');pqReady=true;$('cryptoNotice').className='notice green';$('cryptoNotice').textContent='暗号ライブラリの自己テストに成功しました。処理はこのブラウザ内で実行されます。';updateButtons()}catch(e){$('cryptoNotice').textContent='PQC初期化エラー: '+e.message+'。暗号化は無効です。';show('encLog',e.message)}
+</script>
+</body>
+</html>
