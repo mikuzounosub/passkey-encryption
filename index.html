@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>SECURE VAULT — Classified File Management System</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#030712;--panel:#0b1424;--panel2:#0e1b2e;
+  --line:#1c3048;--green:#00e58b;--blue:#39c6ff;--text:#e8f2ff;
+  --muted:#8ba0b8;--danger:#ff657a;--amber:#f6c76b;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% -15%,#10253b 0,transparent 42%),var(--bg);color:var(--text);min-height:100vh}
+.wrap{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:44px;height:44px;border:1px solid #1c7657;border-radius:12px;display:grid;place-items:center;color:var(--green);font-size:22px;background:#06251d}
+h1{font-size:clamp(22px,4vw,30px);letter-spacing:.13em;margin:0;font-weight:800}
+.sub{font:11px ui-monospace,monospace;letter-spacing:.19em;color:var(--muted);margin-top:5px}
+.status{font:11px ui-monospace,monospace;color:var(--green);border:1px solid #176044;background:#06251d;padding:9px 12px;border-radius:99px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{background:linear-gradient(160deg,rgba(14,27,46,.96),rgba(8,17,31,.98));border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 12px 35px #0003;min-width:0}
+.wide{grid-column:1/-1}
+.section{font:12px ui-monospace,monospace;letter-spacing:.13em;color:var(--blue);margin:0 0 16px}
+.section b{color:var(--green);font-weight:700}
+.drop{border:1px dashed #31516d;border-radius:12px;padding:28px 16px;text-align:center;background:#071321;transition:.18s}
+.drop.drag{border-color:var(--green);background:#09251e}
+.plus{font-size:30px;color:var(--green);line-height:1}
+.drop strong{display:block;margin:10px 0 5px}
+.muted{color:var(--muted);font-size:12px}
+button,.filebtn{border:1px solid #28506a;border-radius:9px;background:#10243a;color:var(--text);padding:10px 14px;font-weight:700;font-size:12px;letter-spacing:.04em;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--blue);background:#132d47}
+button.primary{background:#063d2c;border-color:#087b53;color:#d9ffef}
+button.primary:hover{background:#075238}
+button:disabled{opacity:.42;cursor:not-allowed}
+input[type=file]{display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.filelist{display:grid;gap:8px;margin-top:14px}
+.file{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#081321;min-width:0}
+.fileicon{width:34px;height:34px;border-radius:8px;background:#10283b;color:var(--blue);display:grid;place-items:center;flex:none}
+.filename{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.filesub{font:11px ui-monospace,monospace;color:var(--muted);margin-top:4px}
+.spacer{flex:1}
+.pill{font:10px ui-monospace,monospace;color:var(--amber);border:1px solid #66502b;padding:5px 7px;border-radius:99px;white-space:nowrap}
+.notice{border:1px solid #66502b;background:#241d10;color:#f4d99c;border-radius:10px;padding:12px 13px;font-size:12px;line-height:1.65}
+.notice.red{border-color:#713747;background:#28121a;color:#ffb7c2}
+.notice.green{border-color:#176044;background:#06251d;color:#a9f5d5}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #17283b;font:12px ui-monospace,monospace}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right}
+.log{height:180px;overflow:auto;background:#050c16;border:1px solid #17283b;border-radius:10px;padding:12px;font:11px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;color:#9bb3c9}
+.logline{white-space:pre-wrap;overflow-wrap:anywhere}
+.progress{height:6px;background:#142438;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress>i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--green),var(--blue))}
+footer{color:#61758b;font:10px ui-monospace,monospace;text-align:center;margin-top:22px;letter-spacing:.08em}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}header{align-items:flex-start;flex-direction:column}.status{align-self:flex-start}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">⬡</div>
+    <div><h1>SECURE VAULT</h1><div class="sub">CLASSIFIED FILE MANAGEMENT SYSTEM</div></div>
+  </div>
+  <div class="status" id="systemStatus">● LOCAL INTERFACE ONLINE</div>
+</header>
+
+<div class="notice red" style="margin-bottom:18px">
+  <strong>DEVELOPMENT BUILD — CRYPTOGRAPHIC OPERATIONS DISABLED</strong><br>
+  このビルドは画面・ファイル選択・操作ログの基盤です。ML-KEM-1024、WebAuthn PRF、鍵ラップの検証が完了するまで、暗号化・復号・パスキー登録を有効化しません。実際の機密ファイルを投入しないでください。
+</div>
+
+<main class="grid">
+  <section class="panel wide">
+    <h2 class="section"><b>01</b> / FILE UPLOAD</h2>
+    <div class="drop" id="dropzone" tabindex="0" role="button" aria-label="ファイルを選択またはドラッグ＆ドロップ">
+      <div class="plus">＋</div>
+      <strong>ファイルを選択 / ドラッグ＆ドロップ</strong>
+      <div class="muted">複数ファイル対応 · ファイルはこのページ内で一覧表示するだけです</div>
+      <div class="actions" style="justify-content:center"><label class="filebtn" for="fileInput">SELECT FILES</label></div>
+    </div>
+    <input id="fileInput" type="file" multiple>
+    <div class="filelist" id="selectedFiles"><div class="muted">選択されたファイルはありません。</div></div>
+    <div class="actions"><button id="clearFiles">CLEAR SELECTION</button></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section"><b>02</b> / PASSKEY REGISTRATION</h2>
+    <div class="kv"><span>PASSKEY STATUS</span><span id="passkeyStatus">NOT REGISTERED</span></div>
+    <div class="kv"><span>PRF STATUS</span><span id="prfStatus">NOT VERIFIED</span></div>
+    <div class="notice" style="margin-top:14px">WebAuthn PRFの登録・認証フローと、認証器ごとのPRF実動作検証は未実装です。このボタンから通常のWebAuthn認証へフォールバックすることはありません。</div>
+    <div class="actions"><button disabled title="PRF検証完了まで無効">REGISTER PASSKEY</button></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="section"><b>03</b> / ENCRYPTION</h2>
+    <div class="notice red">暗号化エンジンは未接続です。AES-GCM単独の処理を完成品と誤認させないため、実行を無効化しています。</div>
+    <div class="actions"><button class="primary" disabled>ENCRYPT FILES</button><button disabled>DECRYPT BUNDLE</button></div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="muted" style="margin-top:8px" id="progressText">WAITING FOR CRYPTOGRAPHIC VALIDATION</div>
+  </section>
+
+  <section class="panel wide">
+    <h2 class="section"><b>04</b> / ENCRYPTED ARCHIVE</h2>
+    <div class="actions" style="margin-top:0;margin-bottom:14px"><button disabled>DOWNLOAD ENCRYPTED BUNDLE (.SVLT)</button><label class="filebtn" for="bundleInput" style="opacity:.55;cursor:not-allowed" title="コンテナ形式の検証後に有効化">LOAD .SVLT (DISABLED)</label></div>
+    <input id="bundleInput" type="file" accept=".svlt" disabled>
+    <div class="muted">暗号化コンテナはまだ生成されていません。</div>
+    <div class="filelist" id="archiveList"><div class="muted">ARCHIVE EMPTY</div></div>
+  </section>
+
+  <section class="panel wide">
+    <h2 class="section"><b>05</b> / SYSTEM LOG</h2>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</main>
+<footer>SECURE VAULT · LOCAL-FIRST DESIGN · NO FILE UPLOAD ENDPOINT · DEVELOPMENT BUILD</footer>
+</div>
+<script>
+"use strict";
+(() => {
+  const input = document.getElementById("fileInput");
+  const drop = document.getElementById("dropzone");
+  const list = document.getElementById("selectedFiles");
+  const logBox = document.getElementById("log");
+  let files = [];
+
+  function timestamp(){
+    const d = new Date();
+    const p = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+  function log(message){
+    const line = document.createElement("div");
+    line.className = "logline";
+    line.textContent = `[${timestamp()}] ${message}`;
+    logBox.appendChild(line);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+  function formatSize(bytes){
+    if(bytes < 1024) return `${bytes} B`;
+    const units = ["KB","MB","GB","TB"];
+    let n = bytes, i = -1;
+    do { n /= 1024; i++; } while(n >= 1024 && i < units.length-1);
+    return `${n.toFixed(2)} ${units[i]}`;
+  }
+  function render(){
+    list.replaceChildren();
+    if(!files.length){
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "選択されたファイルはありません。";
+      list.appendChild(empty);
+      return;
+    }
+    for(const file of files){
+      const row = document.createElement("div"); row.className = "file";
+      const icon = document.createElement("div"); icon.className = "fileicon"; icon.textContent = "▤";
+      const info = document.createElement("div"); info.style.minWidth = "0";
+      const name = document.createElement("div"); name.className = "filename"; name.textContent = file.name;
+      const meta = document.createElement("div"); meta.className = "filesub"; meta.textContent = `${formatSize(file.size)} · ${file.type || "application/octet-stream"}`;
+      info.append(name,meta);
+      const spacer = document.createElement("div"); spacer.className = "spacer";
+      const state = document.createElement("span"); state.className = "pill"; state.textContent = "PENDING";
+      row.append(icon,info,spacer,state); list.appendChild(row);
+    }
+  }
+  function addFiles(fileList){
+    const incoming = Array.from(fileList || []);
+    if(!incoming.length) return;
+    const existing = new Set(files.map(f => `${f.name}\0${f.size}\0${f.lastModified}`));
+    let added = 0;
+    for(const f of incoming){
+      const key = `${f.name}\0${f.size}\0${f.lastModified}`;
+      if(!existing.has(key)){ files.push(f); existing.add(key); added++; }
+    }
+    render();
+    log(`FILE SELECTION UPDATED — ${added} FILE(S) ADDED; ${files.length} TOTAL`);
+  }
+  input.addEventListener("change", e => { addFiles(e.target.files); input.value = ""; });
+  document.getElementById("clearFiles").addEventListener("click", () => {
+    files = []; render(); log("FILE SELECTION CLEARED");
+  });
+  drop.addEventListener("click", e => {
+    if(e.target.closest("label")) return;
+    input.click();
+  });
+  drop.addEventListener("keydown", e => {
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); }
+  });
+  for(const eventName of ["dragenter","dragover"]){
+    drop.addEventListener(eventName, e => { e.preventDefault(); drop.classList.add("drag"); });
+  }
+  for(const eventName of ["dragleave","drop"]){
+    drop.addEventListener(eventName, e => { e.preventDefault(); drop.classList.remove("drag"); });
+  }
+  drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+  log("SYSTEM INITIALIZED");
+  log("LOCAL FILE SELECTION READY");
+  log("CRYPTOGRAPHIC OPERATIONS LOCKED — VALIDATION REQUIRED");
+  if(!window.isSecureContext) log("WARNING — NON-SECURE CONTEXT; WEBAUTHN WILL NOT BE AVAILABLE");
+  else if(!("credentials" in navigator)) log("WARNING — WEB CREDENTIALS API UNAVAILABLE");
+  else log("SECURE CONTEXT DETECTED — WEBAUTHN API PRESENT; PRF SUPPORT NOT YET VERIFIED");
+})();
+</script>
+</body>
+</html>
